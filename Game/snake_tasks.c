@@ -54,16 +54,7 @@ void vMPU6050Task(void *pvParameters) {
 				xQueueSend(xMPU6050Queue, &mpu_data, 0);
 			}
 		}
-		if(MPU6050_ReadAccel(MPU6050_ADDR2, &accel2)==1){
-			Direction_e dir = dir_from_accel(accel2.x, accel2.y);
-			// 仅当方向变化时发送消息
-			if (dir != DIR_INVALID && dir != last_direction[1]) {
-				last_direction[1] = dir;
-				mpu_data.player_id = 2;
-				mpu_data.direction = dir;
-				xQueueSend(xMPU6050Queue, &mpu_data, 0);
-			}
-		}
+
 //        st7735_fill_rect(0, 130, 160, 16, 0x0000);
 //        sprintf(buf, "DIR=%s", dir_str);
 //        st7735_write_string(2, 100, buf, &font_ascii_8x16, 0xF800, 0x0000);
@@ -143,7 +134,6 @@ void vGameLogicTask(void *pvParameters) {
 }
 
 // 显示任务
-// 在显示任务中添加双缓冲
 void vDisplayTask(void *pvParameters) {
     TickType_t xLastWakeTime = xTaskGetTickCount();
     const TickType_t xRefreshRate = pdMS_TO_TICKS(33); // 每150ms刷新一次
